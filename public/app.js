@@ -23,8 +23,8 @@ async function start(dataUrl, builtin) {
 }
 
 (async () => {
-  mock = (await api("/api/health")).mock;
-  $("mode").textContent = mock ? "Preview mode: placeholder images, no credits used" : "Live mode: real Clothsy AI try-ons";
+  const h = await api("/api/health"); mock = h.mock;
+  $("mode").textContent = mock ? "Preview mode: placeholder images, no credits used" : h.live ? "Live mode: real Clothsy AI try-ons (small shared budget)" : "Live budget used up: placeholder images, no credits used";
   catalog = Object.fromEntries((await api("/api/catalog")).map((g) => [g.id, g]));
   seg($("occ"), OCC, "occasion"); seg($("pal"), PAL, "palette");
   $("form").oninput = () => ($("fv").textContent = $("form").value);
@@ -69,6 +69,6 @@ async function tryOn(card, g) {
   try {
     const out = await api("/api/tryon", { sid, garmentId: g.id });
     const img = card.querySelector("img.r"); img.src = out.url; img.alt = `${g.title} on the model, AI-generated`; img.hidden = false;
-    const ai = card.querySelector(".ai"); ai.textContent = out.stub ? "Placeholder, not an AI result" : "AI-generated try-on"; ai.hidden = false; btn.disabled = false; btn.textContent = out.fromCache ? "Shown again (no credit used)" : "Done. Show again (no credit)"; ledger(Object.keys(catalog).length, out);
+    const ai = card.querySelector(".ai"); ai.textContent = out.stub ? "Placeholder, not an AI result" : "AI-generated try-on"; ai.hidden = false; if (out.notice) err.textContent = out.notice; btn.disabled = false; btn.textContent = out.fromCache ? "Shown again (no credit used)" : "Done. Show again (no credit)"; ledger(Object.keys(catalog).length, out);
   } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = "Try again"; if (e.spent !== undefined) ledger(Object.keys(catalog).length, e); }
 }

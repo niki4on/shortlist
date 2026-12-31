@@ -7,6 +7,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { rank } from "./lib/shortlist.mjs";
 import { makeLimiter } from "./lib/limits.mjs";
+import { makeBudget } from "./lib/budget.mjs";
 
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const PUBLIC = join(ROOT, "public");
@@ -15,6 +16,10 @@ const KEY = process.env.CLOTHSY_API_KEY || "";
 const MOCK = process.env.MOCK === "1" || !KEY;
 const PORT = Number(process.env.PORT || 8787);
 const limiter = makeLimiter({ perVisitor: Number(process.env.TRYON_LIMIT_PER_VISITOR || 2), perDay: Number(process.env.TRYON_LIMIT_PER_DAY || 6) });
+const budget = makeBudget({
+  minLeft: Number(process.env.TRYON_MIN_CREDITS_LEFT || 6),
+  fetchCredits: async () => { const r = await fetch(`${API}/account`, { headers: { authorization: `Bearer ${KEY}` } }); if (!r.ok) throw new Error("account"); return Number((await r.json()).credits); },
+});
 const visitorOf = (req) => String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "?").split(",")[0].trim();
 const catalog = JSON.parse(await readFile(join(PUBLIC, "garments", "catalog.json"), "utf8"));
 const byId = Object.fromEntries(catalog.map((g) => [g.id, g]));
@@ -109,7 +114,7 @@ const state = (s) => ({ spent: s.spent, cached: s.cached, personSet: !!s.photo }
 
 const routes = {
   "GET /api/catalog": async () => [200, catalog],
-  "GET /api/health": async () => [200, { mock: MOCK }],
+  "GET /api/health": async () => [200, { mock: MOCK, live: MOCK ? false : (await budget.check()).ok }],
   "POST /api/session": async (req) => {
     const b = JSON.parse((await body(req, 12e6)).toString() || "{}");
     if (!b.adult || !b.consent) return [400, { error: "Confirm the person is an adult and agreed, or that the photo is the built-in AI-generated model." }];
@@ -134,9 +139,11 @@ const routes = {
     if (s.results.has(g.id)) { s.cached++; return [200, { ...s.results.get(g.id), fromCache: true, ...state(s) }]; }
     const v = visitorOf(req);
     if (!MOCK) { const c = limiter.check(v); if (!c.ok) return [429, { error: c.reason, code: "LIMIT", ...state(s) }]; }
+    let live = !MOCK, notice;
+    if (live) { const b = await budget.check(); if (!b.ok) { live = false; notice = b.reason; } }
     try {
-      const out = MOCK ? mockTryOn(g) : await realTryOn(s, g);
-      if (!out.stub) { s.spent++; limiter.use(v); }
+      const out = live ? await realTryOn(s, g) : { ...mockTryOn(g), ...(notice ? { notice } : {}) };
+      if (!out.stub) { s.spent++; limiter.use(v); budget.spent(); }
       s.results.set(g.id, out);
       return [200, { ...out, ...state(s) }];
     } catch (e) { return [e.status || 500, { error: e.message, code: e.code, ...state(s) }]; }

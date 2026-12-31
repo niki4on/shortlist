@@ -17,3 +17,13 @@ assert.ok(L.check("b").ok); L.use("b");
 assert.equal(L.check("c").ok, false); // daily budget 3 used
 t += 24 * 3600e3; assert.ok(L.check("a").ok); // new UTC day resets
 console.log("limiter tests ok");
+import { makeBudget } from "./lib/budget.mjs";
+{
+  let c = 9, t = 0; const B = makeBudget({ fetchCredits: async () => c, minLeft: 6, ttlMs: 1000, now: () => t });
+  assert.equal((await B.check()).ok, true);
+  c = 6; t += 500; assert.equal((await B.check()).ok, true); // cached read
+  t += 1000; assert.equal((await B.check()).ok, false); // balance at the reserve: placeholder only
+  const E = makeBudget({ fetchCredits: async () => { throw new Error("x"); }, now: () => t });
+  assert.equal((await E.check()).ok, false); // fail closed
+}
+console.log("budget tests ok");
