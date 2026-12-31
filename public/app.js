@@ -58,8 +58,15 @@ $("go").onclick = async () => {
   } catch (e) { $("e2").textContent = e.message; }
 };
 
+const tried = new Set();
+function meter(total) {
+  const m = $("meter"); m.innerHTML = "";
+  for (let i = 0; i < total; i++) { const d = document.createElement("i"); d.className = i < tried.size ? "on" : i < budget ? "pick" : "skip"; m.append(d); }
+  const t = document.createElement("span"); t.textContent = `${tried.size} tried · ${total - budget} never tried`; m.append(t);
+}
 function ledger(total, st) {
   if (st) spent = st.spent;
+  meter(total);
   $("ledger").textContent = mock ? `Preview mode: ${budget} of ${total} items shortlisted. Real credit use appears here in live mode.`
     : `${budget} of ${total} items shortlisted. Credits spent this session: ${spent}. Trying every item would cost ${total}.`;
 }
@@ -68,7 +75,10 @@ async function tryOn(card, g) {
   const btn = card.querySelector("button"), err = card.querySelector(".err"); err.textContent = ""; btn.disabled = true; btn.textContent = "Making your try-on…";
   try {
     const out = await api("/api/tryon", { sid, garmentId: g.id });
-    const img = card.querySelector("img.r"); img.src = out.url; img.alt = `${g.title} on the model, AI-generated`; img.hidden = false;
+    const img = card.querySelector("img.r"); img.src = out.url; img.alt = `${g.title} on the model, AI-generated`; img.hidden = false; img.classList.add("pop"); tried.add(g.id); img.title = "Click to enlarge"; img.onclick = () => { $("zimg").src = img.src; $("zimg").alt = img.alt; $("zoom").showModal(); };
     const ai = card.querySelector(".ai"); ai.textContent = out.stub ? "Placeholder, not an AI result" : out.saved ? "Saved real Clothsy AI result from 31 Dec 2026 (no new credit used)" : "AI-generated try-on"; ai.hidden = false; if (out.notice) err.textContent = out.notice; btn.disabled = false; btn.textContent = out.fromCache ? "Shown again (no credit used)" : "Done. Show again (no credit)"; ledger(Object.keys(catalog).length, out);
   } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = "Try again"; if (e.spent !== undefined) ledger(Object.keys(catalog).length, e); }
 }
+
+$("zx").onclick = () => $("zoom").close();
+$("zoom").addEventListener("click", (e) => { if (e.target.id === "zoom") $("zoom").close(); });
