@@ -1,0 +1,4 @@
+.env
+*.key
+.clothsy_key
+node_modules/

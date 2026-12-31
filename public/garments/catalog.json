@@ -1,0 +1,74 @@
+[
+ {
+  "id": "sweater-navy",
+  "title": "Navy crew-neck sweater",
+  "category": "top",
+  "occasions": [
+   "casual",
+   "work"
+  ],
+  "palette": "cool",
+  "formality": 2,
+  "image": "/garments/sweater-navy.png"
+ },
+ {
+  "id": "jacket-denim",
+  "title": "Light denim jacket",
+  "category": "jacket",
+  "occasions": [
+   "casual",
+   "evening"
+  ],
+  "palette": "cool",
+  "formality": 2,
+  "image": "/garments/jacket-denim.png"
+ },
+ {
+  "id": "tee-red",
+  "title": "Red cotton T-shirt",
+  "category": "top",
+  "occasions": [
+   "casual",
+   "sport"
+  ],
+  "palette": "warm",
+  "formality": 1,
+  "image": "/garments/tee-red.png"
+ },
+ {
+  "id": "blazer-black",
+  "title": "Black blazer",
+  "category": "jacket",
+  "occasions": [
+   "work",
+   "evening"
+  ],
+  "palette": "neutral",
+  "formality": 5,
+  "image": "/garments/blazer-black.png"
+ },
+ {
+  "id": "hoodie-yellow",
+  "title": "Mustard hoodie",
+  "category": "top",
+  "occasions": [
+   "casual",
+   "sport"
+  ],
+  "palette": "warm",
+  "formality": 1,
+  "image": "/garments/hoodie-yellow.png"
+ },
+ {
+  "id": "dress-green",
+  "title": "Green knee-length dress",
+  "category": "dress",
+  "occasions": [
+   "evening",
+   "work"
+  ],
+  "palette": "cool",
+  "formality": 4,
+  "image": "/garments/dress-green.png"
+ }
+]
