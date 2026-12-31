@@ -69,6 +69,6 @@ async function tryOn(card, g) {
   try {
     const out = await api("/api/tryon", { sid, garmentId: g.id });
     const img = card.querySelector("img.r"); img.src = out.url; img.alt = `${g.title} on the model, AI-generated`; img.hidden = false;
-    const ai = card.querySelector(".ai"); ai.textContent = out.stub ? "Placeholder, not an AI result" : "AI-generated try-on"; ai.hidden = false; if (out.notice) err.textContent = out.notice; btn.disabled = false; btn.textContent = out.fromCache ? "Shown again (no credit used)" : "Done. Show again (no credit)"; ledger(Object.keys(catalog).length, out);
+    const ai = card.querySelector(".ai"); ai.textContent = out.stub ? "Placeholder, not an AI result" : out.saved ? "Saved real Clothsy AI result from 31 Dec 2026 (no new credit used)" : "AI-generated try-on"; ai.hidden = false; if (out.notice) err.textContent = out.notice; btn.disabled = false; btn.textContent = out.fromCache ? "Shown again (no credit used)" : "Done. Show again (no credit)"; ledger(Object.keys(catalog).length, out);
   } catch (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = "Try again"; if (e.spent !== undefined) ledger(Object.keys(catalog).length, e); }
 }

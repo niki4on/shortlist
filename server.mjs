@@ -110,6 +110,14 @@ function mockTryOn(g) {
   return { url: "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"), stub: true };
 }
 
+// Real Clothsy results saved on 31 Dec 2026 for the built-in model. Shown when live mode is off or used up.
+const MODEL_HASH = createHash("sha256").update(await readFile(join(PUBLIC, "model", "model.jpg")).catch(() => Buffer.alloc(0))).digest("hex");
+const EXAMPLES = { "blazer-black": "blazer", "dress-green": "dress", "sweater-navy": "sweater" };
+function fallbackTryOn(s, g) {
+  if (s.hash === MODEL_HASH && EXAMPLES[g.id]) return { url: `/examples/${EXAMPLES[g.id]}.jpg`, saved: true };
+  return mockTryOn(g);
+}
+
 const state = (s) => ({ spent: s.spent, cached: s.cached, personSet: !!s.photo });
 
 const routes = {
@@ -142,8 +150,8 @@ const routes = {
     let live = !MOCK, notice;
     if (live) { const b = await budget.check(); if (!b.ok) { live = false; notice = b.reason; } }
     try {
-      const out = live ? await realTryOn(s, g) : { ...mockTryOn(g), ...(notice ? { notice } : {}) };
-      if (!out.stub) { s.spent++; limiter.use(v); budget.spent(); }
+      const out = live ? await realTryOn(s, g) : { ...fallbackTryOn(s, g), ...(notice ? { notice } : {}) };
+      if (!out.stub && !out.saved) { s.spent++; limiter.use(v); budget.spent(); }
       s.results.set(g.id, out);
       return [200, { ...out, ...state(s) }];
     } catch (e) { return [e.status || 500, { error: e.message, code: e.code, ...state(s) }]; }

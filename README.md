@@ -33,3 +33,6 @@ Set on the server only: `CLOTHSY_API_KEY` (never in code or the page), `TRYON_LI
 ## Results from a real run (31 Dec 2026)
 Live mode, built-in AI-generated model, query "work / neutral / formality 5 / budget 3" on the 6-item demo catalogue. Picks: black blazer (score 100), green knee-length dress (37), navy crew-neck sweater (21). Three real Clothsy try-ons were made: 3 credits spent, where trying every item would cost 6 (half). Opening a pick again was served from the session cache with no credit. One extra probe try-on before the run used 1 more credit, so 4 of the account's 20 free credits were used in total. Screenshot: `docs/live-run.png`. First probe result: `docs/probe-blazer.jpg`.
 The savings figure depends on the catalogue size; with 6 items it is at most half, and grows with larger catalogues.
+
+## When the live budget is used up
+The app checks the shared Clothsy balance before every try-on. When live mode is off or used up, the built-in model shows the three real Clothsy results saved on 31 Dec 2026 (blazer, dress, sweater), labelled "Saved real Clothsy AI result", and no credit is used. Other items show a labelled placeholder.
